@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cagnetto FM · Centro statistiche</title>
+<link rel="icon" href="assets/badge.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a href="#/panoramica" class="club"><img src="assets/badge.svg" alt="" width="40" height="40"><span><b>Cagnetto United</b><small id="clubSub">Centro statistiche</small></span></a>
+  <div class="filters" role="group" aria-label="Filtri partite">
+    <label>Competizione
+      <select id="fComp">
+        <option value="all">Tutte le partite</option>
+        <option value="official" selected>Solo ufficiali</option>
+        <option value="league">Campionato</option>
+        <option value="cup">Coppa</option>
+        <option value="friendly">Amichevoli</option>
+      </select>
+    </label>
+    <label>Stagione <select id="fSeason"><option value="all">Tutte</option></select></label>
+  </div>
+  <span class="updated" id="updated"></span>
+</header>
+<nav class="side" id="side">
+  <a href="#/panoramica" data-r="panoramica">Panoramica</a>
+  <a href="#/rosa" data-r="rosa">Rosa</a>
+  <a href="#/tattica" data-r="tattica">Tattica</a>
+  <a href="#/partite" data-r="partite">Partite</a>
+  <a href="#/statistiche" data-r="statistiche">Statistiche</a>
+  <a href="#/sviluppo" data-r="sviluppo">Sviluppo</a>
+  <a href="#/classifica" data-r="classifica">Classifica</a>
+  <a href="#/finanze" data-r="finanze">Finanze</a>
+  <a href="#/giovanili" data-r="giovanili">Giovanili</a>
+  <hr>
+  <a href="../" class="ext">La Gazzetta →</a>
+</nav>
+<main id="view"><p class="loading">Caricamento dati…</p></main>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200" role="img" aria-label="Stemma Cagnetto United: bulldog di peluche">
+  <defs>
+    <clipPath id="c"><circle cx="100" cy="100" r="78"/></clipPath>
+    <path id="arcTop" d="M 15 100 A 85 85 0 0 1 185 100"/>
+  </defs>
+  <!-- anello esterno -->
+  <circle cx="100" cy="100" r="97" fill="#5a3620"/>
+  <circle cx="100" cy="100" r="95" fill="none" stroke="#c9a27c" stroke-width="1.5"/>
+  <circle cx="100" cy="100" r="80" fill="#f4ecdf"/>
+  <g clip-path="url(#c)">
+    <rect x="20" y="138" width="160" height="50" fill="#5a3620"/>
+    <rect x="20" y="138" width="160" height="5" fill="#8a5a36"/>
+  </g>
+  <!-- orecchie -->
+  <path d="M58 62 C44 52 40 74 50 84 C56 78 60 72 66 70 Z" fill="#8a5a36"/>
+  <path d="M142 62 C156 52 160 74 150 84 C144 78 140 72 134 70 Z" fill="#8a5a36"/>
+  <!-- testa di peluche -->
+  <path d="M100 58 C136 58 158 74 158 100 C158 126 136 144 100 144 C64 144 42 126 42 100 C42 74 64 58 100 58 Z" fill="#fbf7f0" stroke="#5a3620" stroke-width="4"/>
+  <!-- cuciture del peluche -->
+  <path d="M100 60 L100 66" stroke="#c9a27c" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round"/>
+  <path d="M60 80 C66 76 70 76 74 78" stroke="#c9a27c" stroke-width="2.5" stroke-dasharray="3 3" fill="none" stroke-linecap="round"/>
+  <!-- macchia marrone sull'occhio -->
+  <path d="M120 78 C134 76 142 88 138 100 C130 104 118 100 116 90 C115 84 116 80 120 78 Z" fill="#8a5a36"/>
+  <!-- rughe sulla fronte -->
+  <path d="M86 72 C94 68 106 68 114 72 M90 79 C96 76 104 76 110 79" stroke="#c9a27c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- occhi a bottone -->
+  <circle cx="82" cy="92" r="6.5" fill="#2b1a10"/><circle cx="84" cy="90" r="2" fill="#fff"/>
+  <circle cx="125" cy="92" r="6.5" fill="#2b1a10"/><circle cx="127" cy="90" r="2" fill="#fff"/>
+  <!-- muso e guance cadenti -->
+  <path d="M60 120 C58 102 84 100 100 107 C116 100 142 102 140 120 C140 140 120 146 100 136 C80 146 60 140 60 120 Z" fill="#efe3d1" stroke="#5a3620" stroke-width="3"/>
+  <!-- naso -->
+  <path d="M90 108 C90 102 110 102 110 108 C110 114 104 117 100 117 C96 117 90 114 90 108 Z" fill="#2b1a10"/>
+  <path d="M100 117 L100 124" stroke="#2b1a10" stroke-width="3" stroke-linecap="round"/>
+  <!-- bocca con dentini da bulldog -->
+  <path d="M84 126 C92 132 108 132 116 126" stroke="#2b1a10" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M88 127 L90 121 L93 128 Z M112 127 L110 121 L107 128 Z" fill="#fff" stroke="#2b1a10" stroke-width="1.2"/>
+  <!-- testo -->
+  <text font-family="Inter,Arial,sans-serif" font-weight="800" font-size="11.5" letter-spacing="4" fill="#f4ecdf">
+    <textPath href="#arcTop" xlink:href="#arcTop" startOffset="50%" text-anchor="middle" dy="0">CAGNETTO</textPath>
+  </text>
+  <text x="100" y="166" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="13" letter-spacing="3" fill="#f4ecdf">UNITED</text>
+</svg>
