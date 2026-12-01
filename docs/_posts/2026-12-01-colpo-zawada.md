@@ -3,7 +3,7 @@ title: "Colpo Zawada: un 17enne con Attacco eccellente per 11.000 €"
 categories: [mercato]
 tipo: acquisto
 autore: "La redazione"
-sommario: "Il Cagnetto si aggiudica all'asta Simon Zawada, attaccante di 17 anni: maglia numero 21."
+sommario: "Il Cagnetto si aggiudica all'asta Simon Zawada, attaccante di 17 anni: maglia numero 18."
 giocatore: "Simon Zawada"
 eta: 17
 ruolo: "Attaccante"
