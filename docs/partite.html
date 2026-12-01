@@ -3,6 +3,32 @@ layout: default
 title: "Partite"
 permalink: /partite/
 ---
-<section class="sezione"><h1>Partite</h1><p class="sommario">Pre e post partita, cronache e pagelle</p>
+<section class="sezione"><h1>Partite</h1>
+<p class="sommario">Lo storico di tutte le partite ufficiali del {{ site.data.club.nome }}: campionato, coppa e spareggi. Le amichevoli non contano.</p>
+
+{% assign storico = site.data.partite %}
+{% if storico.size > 0 %}
+{% assign v = storico | where: "esito", "V" %}{% assign n = storico | where: "esito", "N" %}{% assign p = storico | where: "esito", "P" %}
+{% assign gf = 0 %}{% assign gs = 0 %}
+{% for m in storico %}{% if m.casa == site.data.club.nome %}{% assign gf = gf | plus: m.gol_casa %}{% assign gs = gs | plus: m.gol_trasferta %}{% else %}{% assign gf = gf | plus: m.gol_trasferta %}{% assign gs = gs | plus: m.gol_casa %}{% endif %}{% endfor %}
+<div class="bilancio"><div><b>{{ storico.size }}</b>giocate</div><div><b>{{ v.size }}</b>vinte</div><div><b>{{ n.size }}</b>pareggiate</div><div><b>{{ p.size }}</b>perse</div><div><b>{{ gf }}–{{ gs }}</b>gol fatti–subiti</div></div>
+<h2>Storico</h2>
+<div class="tabella"><table>
+<thead><tr><th>Data</th><th>Gara</th><th>Partita</th><th>Risultato</th><th>Nostri marcatori</th><th>MVP</th></tr></thead>
+<tbody>{% assign inv = storico | reverse %}{% for m in inv %}
+<tr><td>{{ m.data | date: "%d/%m/%Y" }}</td><td>{{ m.competizione }}{% if m.giornata %} {{ m.giornata }}ª{% endif %}</td><td>{{ m.casa }} – {{ m.trasferta }}</td>
+<td class="esito-{{ m.esito }}">{% if m.articolo %}<a href="{{ m.articolo | relative_url }}">{{ m.gol_casa }}–{{ m.gol_trasferta }}</a>{% else %}{{ m.gol_casa }}–{{ m.gol_trasferta }}{% endif %} <span>{{ m.esito }}</span></td>
+<td>{{ m.marcatori | join: ", " }}</td><td>{{ m.mvp }}</td></tr>
+{% endfor %}</tbody></table></div>
+{% else %}
+<p class="vuoto">Nessuna partita ufficiale ancora giocata: lo storico comincia con la prima di campionato.</p>
+{% endif %}
+
+{% if site.data.calendario.size > 0 %}
+<h2>Prossime partite ufficiali</h2>
+<ul class="calendario">{% for c in site.data.calendario %}<li><span class="data">{{ c.data | date: "%d/%m %H:%M" }}</span> <span class="tag">{{ c.competizione }}</span> {% if c.casa == site.data.club.nome %}<b>{{ c.casa }}</b> – {{ c.trasferta }}{% else %}{{ c.casa }} – <b>{{ c.trasferta }}</b>{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+
+<h2>Cronache</h2>
 {% include elenco.html posts=site.categories.partita %}
 </section>

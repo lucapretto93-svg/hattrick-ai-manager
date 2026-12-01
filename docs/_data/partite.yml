@@ -1,0 +1,16 @@
+# Storico delle partite UFFICIALI (campionato, coppa, spareggi). Le amichevoli NON si registrano.
+# Una voce per partita giocata, in ordine cronologico. Aggiunta dalle attività dopo ogni gara.
+# - data: "2026-12-05"
+#   stagione: 96
+#   competizione: "Campionato"   # Campionato | Coppa | Spareggio
+#   giornata: 1
+#   casa: "Hatemint F.C."
+#   trasferta: "Cagnetto United"
+#   gol_casa: 0
+#   gol_trasferta: 0
+#   esito: "V"                   # V | N | P (dal punto di vista del Cagnetto)
+#   marcatori: ["Proia 34'"]     # solo i nostri
+#   mvp: "Proia"
+#   match_id: 0
+#   articolo: "/partita/2026/12/05/titolo/"   # url del post partita (facoltativo)
+[]

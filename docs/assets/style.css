@@ -43,3 +43,10 @@ td small{display:block;color:var(--grigio);font-size:12px}
 .leggenda{background:var(--box);padding:4px 18px 12px;border-top:4px solid #a07a1e}
 footer{border-top:4px double var(--inchiostro);max-width:1080px;margin:0 auto;padding:16px 20px 40px;text-align:center;font-size:15px;color:var(--grigio)}
 @media(max-width:760px){.colonne{grid-template-columns:1fr}.elenco a{grid-template-columns:1fr}.elenco .data{grid-row:auto}body{font-size:17px}}
+.bilancio{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:18px 0}
+.bilancio div{background:var(--box);padding:10px;text-align:center;font:500 13px Inter,sans-serif;color:var(--grigio)}
+.bilancio b{display:block;font:900 28px "Playfair Display",serif;color:var(--inchiostro)}
+.esito-V span{color:#1d7a35;font-weight:700}.esito-N span{color:var(--grigio);font-weight:700}.esito-P span{color:var(--rosso);font-weight:700}
+.calendario{list-style:none;padding:0}.calendario li{border-bottom:1px solid var(--linea);padding:8px 0;font-size:17px}
+.calendario .data{font:600 13px Inter,sans-serif;color:var(--grigio);display:inline-block;width:90px}
+.calendario .tag{font:700 11px Inter,sans-serif;text-transform:uppercase;color:var(--rosso);margin-right:8px}

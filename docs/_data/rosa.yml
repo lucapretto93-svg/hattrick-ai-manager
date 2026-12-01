@@ -13,4 +13,276 @@
 #   mvp: 0                     # volte migliore in campo (scelta della Gazzetta)
 #   stato: "In rosa"           # In rosa | Ceduto | Svincolato | Ritirato
 #   note: ""
-[]
+- nome: "Quasimodo Bodega"
+  player_id: 518408088
+  numero: 1
+  ruolo: "Portiere"
+  eta: 21
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Mauro Potami"
+  player_id: 518408089
+  numero: 2
+  ruolo: "Portiere"
+  eta: 27
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Angelo Boscaro"
+  player_id: 518408090
+  numero: 3
+  ruolo: "Centrocampista"
+  eta: 28
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Annunziato Carminati"
+  player_id: 518408091
+  numero: 4
+  ruolo: "Difensore"
+  eta: 18
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Matteo Masucci"
+  player_id: 518408092
+  numero: 5
+  ruolo: "Difensore"
+  eta: 30
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Mario Manias"
+  player_id: 518408093
+  numero: 6
+  ruolo: "Attaccante"
+  eta: 26
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Stefano Vallieri"
+  player_id: 518408094
+  numero: 7
+  ruolo: "Ala"
+  eta: 31
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Diego Utzeri"
+  player_id: 518408095
+  numero: 8
+  ruolo: "Ala"
+  eta: 21
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Piergiorgio Bacchin"
+  player_id: 518408096
+  numero: 9
+  ruolo: "Centrocampista"
+  eta: 19
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "David De Riso"
+  player_id: 518408097
+  numero: 10
+  ruolo: "Centrocampista"
+  eta: 23
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Aldo Maria Bottegal"
+  player_id: 518408098
+  numero: 11
+  ruolo: "Centrocampista"
+  eta: 25
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Maurizio Beasley"
+  player_id: 518408099
+  numero: 12
+  ruolo: "Centrocampista"
+  eta: 24
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Bruno Saitta"
+  player_id: 518408100
+  numero: 13
+  ruolo: "Ala"
+  eta: 20
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Cătălin Bunescu"
+  player_id: 518408101
+  numero: 14
+  ruolo: "Ala"
+  eta: 27
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Alessandro Anolli"
+  player_id: 518408102
+  numero: 15
+  ruolo: "Ala"
+  eta: 22
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Giacomo Proia"
+  player_id: 518408103
+  numero: 16
+  ruolo: "Attaccante"
+  eta: 18
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Nevio Cioccoletta"
+  player_id: 518408104
+  numero: 17
+  ruolo: "Attaccante"
+  eta: 33
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Mario Borgogni"
+  player_id: 518408105
+  numero: 18
+  ruolo: "Attaccante"
+  eta: 25
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Fabio Maresca"
+  player_id: 518421573
+  numero: 19
+  ruolo: "Difensore"
+  eta: 17
+  arrivo: "2026-12-01"
+  provenienza: "Rosa iniziale"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: ""
+- nome: "Reginald Störtebecker"
+  player_id: 518352103
+  numero: 20
+  ruolo: "Attaccante"
+  eta: 17
+  arrivo: "2026-12-01"
+  provenienza: "Mercato"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: "Acquistato il 01-12-2026 per 1.000 €"
+- nome: "Simon Zawada"
+  player_id: 518353471
+  numero: 21
+  ruolo: "Attaccante"
+  eta: 17
+  arrivo: "2026-12-01"
+  provenienza: "Mercato"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: "Acquistato il 01-12-2026 per 11.000 €"
