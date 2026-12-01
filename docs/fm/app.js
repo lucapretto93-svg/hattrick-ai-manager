@@ -100,7 +100,7 @@ document.addEventListener('click', e => {
 
 // grafico a linee SVG con crosshair + tooltip
 const charts = {};
-function lineChart(id, series, { h = 220, yMin = null, yMax = null, yFmt = v => fmt(v), step = false } = {}) {
+function lineChart(id, series, { h = 220, yMin = null, yMax = null, yFmt = v => fmt(v), step = false, markers = [] } = {}) {
   charts[id] = { series, yFmt };
   const xs = [...new Set(series.flatMap(s => s.points.map(p => p.x)))];
   if (!xs.length) return '<p class="empty">Lo storico si riempie settimana dopo settimana: torna dopo il prossimo aggiornamento.</p>';
@@ -119,9 +119,46 @@ function lineChart(id, series, { h = 220, yMin = null, yMax = null, yFmt = v => 
   const legend = series.length > 1 ? `<div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>` : '';
   return `<svg class="chart" id="${id}" viewBox="0 0 ${W} ${h}" data-xs='${esc(JSON.stringify(xs))}' data-pl="${P.l}" data-pr="${P.r}" data-w="${W}">
     <g class="grid">${grid.map(v => `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${P.l - 8}" y="${Y(v) + 4}" text-anchor="end">${yFmt(v)}</text>`).join('')}</g>
+    ${markers.map(mk => { const i = xs.indexOf(mk.x); if (i < 0) return ''; return `<line x1="${X(i)}" x2="${X(i)}" y1="${P.t}" y2="${h - P.b}" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${X(i) + 4}" y="${P.t + 10}" style="fill:var(--warn);font-weight:700">${esc(mk.label)}</text>`; }).join('')}
     ${xlab}${lines}<line class="xh" x1="0" x2="0" y1="${P.t}" y2="${h - P.b}" stroke="var(--text-3)" stroke-dasharray="3 3" visibility="hidden"/>
     <rect x="${P.l}" y="0" width="${W - P.l - P.r}" height="${h}" fill="transparent" data-hover="${id}"/></svg>${legend}`;
 }
+function barChart(id, points, { h = 200, yFmt = v => fmt(v), pos = COLORS[0], neg = COLORS[1], label = '' } = {}) {
+  if (!points.length) return '<p class="empty">Servono almeno due rilevazioni settimanali: il grafico parte dalla prossima.</p>';
+  const W = 700, P = { l: 60, r: 14, t: 10, b: 26 };
+  const vals = points.map(p => p.y); let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals); if (lo === hi) hi = 1;
+  const Y = v => P.t + (1 - (v - lo) / (hi - lo)) * (h - P.t - P.b);
+  const bw = Math.min(46, (W - P.l - P.r) / points.length - 6);
+  const X = i => P.l + (i + .5) * (W - P.l - P.r) / points.length;
+  const grid = Array.from({ length: 5 }, (_, i) => lo + (hi - lo) * i / 4);
+  return `<svg class="chart" viewBox="0 0 ${W} ${h}"><g class="grid">${grid.map(v => `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${P.l - 8}" y="${Y(v) + 4}" text-anchor="end">${yFmt(v)}</text>`).join('')}</g>
+    <line x1="${P.l}" x2="${W - P.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--text-3)"/>
+    ${points.map((p, i) => { const y0 = Y(0), y1 = Y(p.y), top = Math.min(y0, y1), hh = Math.max(1, Math.abs(y1 - y0)); return `<g data-tip="<b>${esc(p.x)}</b>${esc(label)} ${yFmt(p.y)}"><rect x="${X(i) - bw / 2 - 4}" y="${P.t}" width="${bw + 8}" height="${h - P.t - P.b}" fill="transparent"/><rect x="${X(i) - bw / 2}" y="${top}" width="${bw}" height="${hh}" rx="3" fill="${p.y >= 0 ? pos : neg}"/></g>${points.length <= 12 || i % Math.ceil(points.length / 12) === 0 ? `<text x="${X(i)}" y="${h - 6}" text-anchor="middle">${esc(p.x)}</text>` : ''}`; }).join('')}</svg>
+    <div class="legend"><span><i style="background:${pos}"></i>positivo</span><span><i style="background:${neg}"></i>negativo</span></div>`;
+}
+
+// punto di rottura valore/stipendio (stessa unità: euro a settimana)
+function breakEven(p) {
+  const H = (D.history[p.id] || []).filter(h => h.mv != null);
+  const wk = (a, b) => Math.max(1, Math.round((new Date(b) - new Date(a)) / 6048e5));
+  const weekly = [], cum = []; let paid = 0; const base = p.buyPrice ?? (H[0] || {}).mv;
+  H.forEach((h, i) => {
+    if (i) { const w = wk(H[i - 1].d, h.d); weekly.push({ x: dateIt(h.d), gain: (h.mv - H[i - 1].mv) / w, sal: h.sal }); paid += (H[i - 1].sal || 0) * w; }
+    cum.push({ x: dateIt(h.d), plus: (h.mv ?? 0) - (base ?? 0), paid });
+  });
+  const sm = weekly.map((w, i) => { const a = weekly.slice(Math.max(0, i - 1), i + 1); return { ...w, g3: a.reduce((s, x) => s + x.gain, 0) / a.length }; });
+  let cross = null; for (let i = 1; i < sm.length; i++) if (sm[i - 1].g3 >= sm[i - 1].sal && sm[i].g3 < sm[i].sal) cross = sm[i].x;
+  let cross2 = null; for (let i = 1; i < cum.length; i++) if (cum[i - 1].plus >= cum[i - 1].paid && cum[i].plus < cum[i].paid) cross2 = cum[i].x;
+  const last = sm[sm.length - 1];
+  let v;
+  if (sm.length < 2) v = { k: 'In osservazione', c: 'var(--text-2)', t: `servono almeno 3 rilevazioni settimanali del valore (ora ${H.length})` };
+  else if (last.g3 >= last.sal) v = { k: 'Tieni', c: 'var(--good)', t: `si rivaluta di ${eur(last.g3)} a settimana, più dello stipendio (${eur(last.sal)})` };
+  else if (last.g3 > 0) v = { k: 'Valuta la vendita', c: 'var(--warn)', t: `punto di rottura superato: si rivaluta di ${eur(last.g3)} a settimana ma costa ${eur(last.sal)}` };
+  else v = { k: 'Vendi', c: 'var(--bad)', t: `il valore scende (${eur(last.g3)} a settimana) e costa ${eur(last.sal)} di stipendio` };
+  if (p.age >= 28 && v.k === 'Tieni') v.t += '; attenzione: dai 28 anni il valore tende a calare';
+  return { H, sm, cum, cross, cross2, v, base, last };
+}
+
 const tip = $('#tip');
 document.addEventListener('mousemove', e => {
   const t = e.target.closest('[data-hover]');
@@ -216,6 +253,10 @@ P.giocatore = id => {
       <span class="lab"><span>Forma</span></span>${attr(p.form)}<span class="lab"><span>Resistenza</span></span>${attr(p.stamina)}<span class="lab"><span>Esperienza</span></span>${attr(p.exp)}<span class="lab"><span>Carisma</span></span>${attr(p.lead)}<span class="lab"><span>Fedeltà</span></span>${attr(p.loyal)}</div>`)}
     ${card('Adattabilità ai ruoli', `<div class="attrs">${roles.map(x => `<span class="lab"><span>${x.r}</span></span><span style="display:flex;align-items:center;gap:8px;width:160px"><span class="bar" style="flex:1"><i style="width:${Math.min(100, x.s / 12 * 100)}%;background:${COLORS[0]}"></i></span><b style="font-family:var(--mono);width:30px;text-align:right">${d1(x.s)}</b></span>`).join('')}</div><p class="note">Stima del Centro statistiche dalle abilità pesate per ruolo (non è un dato ufficiale Hattrick).</p>`)}
   </div>
+  ${(() => { const b = breakEven(p); return `<div style="margin-top:14px">${card('Punto di rottura: valore contro stipendio', `<p style="margin:0 0 10px"><span class="pill" style="border-color:${b.v.c};color:${b.v.c}">${b.v.k}</span> ${esc(b.v.t)}.</p>
+    <div class="grid g2"><div><h2 style="margin-bottom:6px">Ogni settimana (€)</h2>${lineChart('beW', [{ name: 'Rivalutazione a settimana (media 2 sett.)', color: COLORS[0], points: b.sm.map(x => ({ x: x.x, y: Math.round(x.g3) })) }, { name: 'Stipendio a settimana', color: COLORS[1], points: b.sm.map(x => ({ x: x.x, y: x.sal })) }], { yFmt: v => fmt(Math.round(v)) + ' €', markers: b.cross ? [{ x: b.cross, label: 'rottura' }] : [] })}</div>
+    <div><h2 style="margin-bottom:6px">Dall'arrivo (€ cumulati)</h2>${lineChart('beC', [{ name: 'Plusvalenza (valore − ' + (p.buyPrice != null ? 'prezzo pagato' : 'valore iniziale') + ')', color: COLORS[0], points: b.cum.map(x => ({ x: x.x, y: Math.round(x.plus) })) }, { name: 'Stipendi pagati', color: COLORS[1], points: b.cum.map(x => ({ x: x.x, y: Math.round(x.paid) })) }], { yFmt: v => fmt(Math.round(v / 100) / 10) + 'k', markers: b.cross2 ? [{ x: b.cross2, label: 'rottura' }] : [] })}</div></div>
+    <p class="note">Valore = mediana dei trasferimenti di giocatori simili ("Confronta trasferimenti" di Hattrick), rilevata ogni settimana${p.buyPrice != null ? `; prezzo pagato ${eur(p.buyPrice)}` : ''}; valore attuale ${eur((b.H[b.H.length - 1] || {}).mv)}. Quando la linea blu scende sotto quella arancione tenerlo costa più di quanto si rivaluta: è il momento di vendere. È una guida: il prezzo vero lo fa l'asta.</p>`)}</div>`; })()}
   <div class="grid g2" style="margin-top:14px">${card('Progressione abilità', skillChart)}${card('Andamento TSI', tsiChart)}</div>
   <div style="margin-top:14px">${card(`Partite · ${compLabel()}`, table('plog', [
     { h: 'Data', k: 'date', f: m => dateIt(m.date) }, { h: 'Gara', k: 'typeName', f: m => esc(m.typeName) },
@@ -306,7 +347,7 @@ P.statistiche = () => {
 
 P.sviluppo = () => {
   const ps = active();
-  const rows = ps.map(p => { const H = D.history[p.id] || []; const f = H[0] || {}; const sum = o => Object.values(o || {}).reduce((a, b) => a + (b || 0), 0); return { p, weeks: H.length, dSk: sum(p.skills) - sum(f.sk), dTsi: (p.tsi || 0) - (f.tsi || 0), since: f.d, ups: SKILLS.filter(([k]) => f.sk && p.skills[k] > f.sk[k]).map(([k, n]) => `${n} +${p.skills[k] - f.sk[k]}`).join(', ') }; });
+  const rows = ps.map(p => { const H = D.history[p.id] || []; const f = H[0] || {}; const sum = o => Object.values(o || {}).reduce((a, b) => a + (b || 0), 0); return { p, b: breakEven(p), weeks: H.length, dSk: sum(p.skills) - sum(f.sk), dTsi: (p.tsi || 0) - (f.tsi || 0), since: f.d, ups: SKILLS.filter(([k]) => f.sk && p.skills[k] > f.sk[k]).map(([k, n]) => `${n} +${p.skills[k] - f.sk[k]}`).join(', ') }; });
   const dates = [...new Set(Object.values(D.history).flat().map(h => h.d))].sort();
   const tsiTot = dates.map(d => ({ x: dateIt(d), y: Object.values(D.history).reduce((a, H) => a + ((H.find(h => h.d === d) || {}).tsi || 0), 0) }));
   return `<h1>Sviluppo</h1><p class="sub">Crescita dei giocatori dalla prima rilevazione (lo storico ha ${dates.length} settimane).</p>
@@ -314,8 +355,14 @@ P.sviluppo = () => {
   <div style="margin-top:14px">${card('Progressi individuali', table('dev', [
     { h: '#', k: 'num', cls: 'num', v: r => r.p.num, f: r => r.p.num }, { h: 'Giocatore', k: 'name', v: r => r.p.name, f: r => `<b>${esc(r.p.name)}</b>` }, { h: 'Età', k: 'age', cls: 'num', v: r => r.p.age, f: r => r.p.age },
     { h: 'Settimane', k: 'weeks', cls: 'num' }, { h: 'Scatti abilità', k: 'dSk', cls: 'num', f: r => r.dSk ? `<b style="color:${r.dSk > 0 ? 'var(--good)' : 'var(--bad)'}">${r.dSk > 0 ? '+' : ''}${r.dSk}</b>` : '0' },
-    { h: 'Dettaglio', k: 'ups', f: r => esc(r.ups) || '<span style="color:var(--text-3)">–</span>' }, { h: 'Δ TSI', k: 'dTsi', cls: 'num', f: r => (r.dTsi > 0 ? '+' : '') + fmt(r.dTsi) }
-  ], rows, { sort: 'dSk', click: r => '#/giocatore/' + r.p.id }), { flush: true })}</div>`;
+    { h: 'Dettaglio', k: 'ups', f: r => esc(r.ups) || '<span style="color:var(--text-3)">–</span>' }, { h: 'Δ TSI', k: 'dTsi', cls: 'num', f: r => (r.dTsi > 0 ? '+' : '') + fmt(r.dTsi) },
+    { h: 'Valore', k: 'mv', cls: 'num', v: r => r.b.H.length ? r.b.H[r.b.H.length - 1].mv : null, f: r => r.b.H.length ? eur(r.b.H[r.b.H.length - 1].mv) : '–' },
+    { h: 'Rivalut./sett.', k: 'g3', cls: 'num', v: r => r.b.last ? r.b.last.g3 : null, f: r => r.b.last ? eur(r.b.last.g3) : '–' },
+    { h: 'Stip./sett.', k: 'sal', cls: 'num', v: r => r.p.salary, f: r => eur(r.p.salary) },
+    { h: 'Saldo/sett.', k: 'bal', cls: 'num', v: r => r.b.last ? r.b.last.g3 - r.b.last.sal : null, f: r => r.b.last ? `<b style="color:${r.b.last.g3 >= r.b.last.sal ? 'var(--good)' : 'var(--bad)'}">${eur(r.b.last.g3 - r.b.last.sal)}</b>` : '–' },
+    { h: 'Indicazione', k: 'vk', v: r => r.b.v.k, f: r => `<span class="pill" style="border-color:${r.b.v.c};color:${r.b.v.c}" data-tip="${esc(r.b.v.t)}">${r.b.v.k}</span>` }
+  ], rows, { sort: 'dSk', click: r => '#/giocatore/' + r.p.id }), { flush: true })}</div>
+  <p class="note">Indicazione di mercato: confronta quanto il giocatore si rivaluta ogni settimana (mediana dei trasferimenti simili, media delle ultime 2 settimane) con quanto costa di stipendio. Servono almeno 3 rilevazioni; dettagli e grafico nella scheda del giocatore.</p>`;
 };
 
 P.classifica = () => {
@@ -334,6 +381,18 @@ P.finanze = () => {
   const rows = Object.entries(last.rows || {}).filter(([k, v]) => v && !/^Totale|^Bilancio|^Contanti/.test(k));
   return `<h1>Finanze</h1><p class="sub">Regola del club: monte stipendi entro il salary cap, cassa mai sotto 100.000 €.</p>
   <div class="grid g4">${statBox('Cassa', eur(last.cash))}${statBox('Monte stipendi', eur(wages), 'a settimana')}${statBox('Salary cap', cap < Infinity ? eur(cap) : '–', 'minimo tra tetto di serie e cassa/12')}${statBox('Margine', cap < Infinity ? eur(cap - wages) : '–', cap < Infinity ? Math.round(wages / cap * 100) + '% del cap usato' : '')}</div>
+  ${(() => {
+    const wk = (a, b) => Math.max(1, Math.round((new Date(b) - new Date(a)) / 6048e5));
+    const deltas = f.slice(1).map((x, i) => ({ x: dateIt(x.d), y: Math.round((x.cash - f[i].cash) / wk(f[i].d, x.d)), pct: (x.cash - f[i].cash) / wk(f[i].d, x.d) / (f[i].cash || 1) * 100 }));
+    const l4 = deltas.slice(-4), avg = l4.length ? l4.reduce((a, b) => a + b.y, 0) / l4.length : null, avgPct = l4.length ? l4.reduce((a, b) => a + b.pct, 0) / l4.length : null;
+    const trend = avg == null ? { k: 'In osservazione', c: 'var(--text-2)', t: 'servono almeno 2 rilevazioni' } : avgPct > 1 ? { k: 'In crescita', c: 'var(--good)', t: '' } : avgPct < -1 ? { k: 'In calo', c: 'var(--bad)', t: '' } : { k: 'Stabile', c: 'var(--warn)', t: '' };
+    const flows = f.map(x => ({ x: dateIt(x.d), inc: (x.lastWeek && x.lastWeek.income) ?? x.income, exp: (x.lastWeek && x.lastWeek.expenses) ?? x.expenses, op: (x.lastWeek && x.lastWeek.opBalance) ?? x.opBalance })).filter(x => x.inc != null);
+    let cross = null; for (let i = 1; i < flows.length; i++) if (flows[i - 1].inc >= flows[i - 1].exp && flows[i].inc < flows[i].exp) cross = flows[i].x;
+    return `<div class="grid g4" style="margin-top:14px">${statBox('Andamento', `<span style="color:${trend.c}">${trend.k}</span>`, trend.t || (avgPct != null ? `${avgPct > 0 ? '+' : ''}${d1(avgPct)}% a settimana (media ultime ${l4.length})` : ''))}${statBox('Crescita media', avg != null ? (avg > 0 ? '+' : '') + eur(avg) : '–', 'di cassa a settimana')}${statBox('Proiezione 4 settimane', avg != null ? eur(last.cash + avg * 4) : '–', 'se il ritmo resta questo')}${statBox('Proiezione fine stagione', avg != null ? eur(last.cash + avg * 16) : '–', '16 settimane (stagione Hattrick)')}</div>
+    <div class="grid g2" style="margin-top:14px">${card('Entrate contro uscite (€ a settimana)', lineChart('fio', [{ name: 'Entrate', color: COLORS[0], points: flows.map(x => ({ x: x.x, y: x.inc })) }, { name: 'Uscite', color: COLORS[1], points: flows.map(x => ({ x: x.x, y: x.exp })) }], { yFmt: v => fmt(Math.round(v / 1000)) + 'k', markers: cross ? [{ x: cross, label: 'rottura' }] : [] }) + '<p class="note">Quando la linea arancione (uscite) supera quella blu (entrate) il club spende più di quanto incassa. La prima settimana comprende i premi della Licenza Manager.</p>')}
+    ${card('Variazione della cassa a settimana', barChart('fdl', deltas, { yFmt: v => fmt(Math.round(v / 1000)) + 'k', label: 'variazione' }))}</div>
+    <div style="margin-top:14px">${card('Bilancio settimanale escluso il mercato', barChart('fop', flows.map(x => ({ x: x.x, y: x.op })), { yFmt: v => fmt(Math.round(v / 1000)) + 'k', label: 'bilancio senza trasferimenti' }) + '<p class="note">Misura se la gestione ordinaria (incassi, sponsor, stipendi, staff) sta in piedi da sola, senza contare acquisti e cessioni.</p>')}</div>`;
+  })()}
   <div class="grid g2" style="margin-top:14px">${card('Cassa nel tempo', lineChart('cash', [{ name: 'Cassa', color: COLORS[0], points: f.map(x => ({ x: dateIt(x.d), y: x.cash })) }], { yFmt: v => fmt(Math.round(v / 1000)) + 'k' }))}
   ${card('Monte stipendi nel tempo', lineChart('wag', [{ name: 'Stipendi', color: COLORS[0], points: f.map(x => ({ x: dateIt(x.d), y: x.wages })) }], { yFmt: v => fmt(Math.round(v)) + ' €' }))}</div>
   <div style="margin-top:14px">${card('Voci della settimana (ultima rilevazione)', rows.length ? `<div class="attrs">${rows.map(([k, v]) => `<span>${esc(k)}</span><b style="font-family:var(--mono)">${eur(v)}</b>`).join('')}</div>` : '<p class="empty">Nessun dato.</p>')}</div>`;

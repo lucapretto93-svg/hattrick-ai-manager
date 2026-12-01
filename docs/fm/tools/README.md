@@ -22,3 +22,9 @@ Gli assist arrivano solo dal contatore Hattrick "Assist per la squadra" (partite
 - Le partite non vengono mai cancellate; ognuna porta l'allenatore in carica (`coach`).
 - `staff.json` tiene tutti gli allenatori con i periodi (`from`/`to`) e la fotografia settimanale dello staff.
 - Le rilevazioni grezze restano in `data/raw/` come archivio.
+
+## Punto di rottura valore/stipendio
+- Ogni settimana lo scraper legge la mediana di "Confronta trasferimenti" per ogni giocatore (`market.median` → `mv` nello storico).
+- Il sito confronta la rivalutazione settimanale (media 2 settimane) con lo stipendio, nella stessa unità (€ a settimana): quando la rivalutazione scende sotto lo stipendio scatta il "punto di rottura" e l'indicazione diventa "Valuta la vendita"; se il valore scende, "Vendi".
+- In cumulato: plusvalenza dall'arrivo (valore − prezzo pagato) contro stipendi pagati.
+- Finanze: variazione settimanale della cassa, media ultime 4 settimane (crescita > +1%, calo < −1%, altrimenti stabile), entrate contro uscite.

@@ -45,7 +45,13 @@ def main(path):
         p['spells'] = spells
         players[pid] = p
         snap = {'d': day, 'tsi': p['tsi'], 'sal': p['salary'], 'form': p['form'], 'sta': p['stamina'], 'exp': p['exp'],
-                'lead': p['lead'], 'loy': p['loyal'], 'sk': p['skills'], 'st': p['stats'], 'age': p['age'], 'ageDays': p['ageDays']}
+                'lead': p['lead'], 'loy': p['loyal'], 'sk': p['skills'], 'st': p['stats'], 'age': p['age'], 'ageDays': p['ageDays'],
+                'mv': (p.get('market') or {}).get('median'), 'mvMean': (p.get('market') or {}).get('mean'), 'mvN': (p.get('market') or {}).get('n')}
+        # prezzo d'acquisto (una volta sola): voce col nome del giocatore tra le uscite della settimana
+        if prev.get('buyPrice') is not None:
+            p['buyPrice'] = prev['buyPrice']
+        elif (s.get('finances') or {}).get('rows', {}).get(p['name']):
+            p['buyPrice'] = s['finances']['rows'][p['name']]
         h = [x for x in history.get(pid, []) if x['d'] != day]
         h.append(snap); h.sort(key=lambda x: x['d'])
         history[pid] = h
@@ -81,6 +87,8 @@ def main(path):
     fin = [x for x in load('finances.json', []) if x['d'] != day]
     if s.get('finances'):
         fin.append({'d': day, 'cash': s['finances'].get('cash'), 'rows': s['finances'].get('rows', {}),
+                    'income': s['finances'].get('income'), 'expenses': s['finances'].get('expenses'),
+                    'opBalance': s['finances'].get('opBalance'), 'lastWeek': s['finances'].get('lastWeek'),
                     'wages': sum((p.get('salary') or 0) for p in s.get('players', []))})
     save('finances.json', sorted(fin, key=lambda x: x['d']))
 
