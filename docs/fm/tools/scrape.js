@@ -72,8 +72,9 @@ window.htfmScrape = async function ({ teamId = 3531682, youthTeamId = 3297359, k
       const d = await get(`/World/Series/?LeagueLevelUnitID=${out.leagueLevelUnitId}&TeamID=${teamId}`);
       const tb = [...d.querySelectorAll('table')].find(x => /Squadra\s+G\s+V\s+P\s+S/.test(x.textContent.replace(/\s+/g, ' ')));
       if (tb) tb.querySelectorAll('tr').forEach(tr => {
+        // colonne: 0 pos | 3 squadra | 6 G | 7 V | 8 Pareggi | 9 Sconfitte | 10 GF | 11 GS | 12 ± | 13 Pti
         const c = [...tr.querySelectorAll(':scope > td')].map(x => x.textContent.replace(/\s+/g, ' ').trim());
-        if (c.length >= 9 && /^\d+$/.test(c[0])) out.table.push({ pos: +c[0], team: c[1], g: +c[2], v: +c[3], n: +c[4], p: +c[5], gf: +c[6], gs: +c[7], diff: +c[8], pts: +c[9] });
+        if (c.length >= 14 && /^\d+$/.test(c[0])) out.table.push({ pos: +c[0], team: c[3], g: +c[6], v: +c[7], n: +c[8], p: +c[9], gf: +c[10], gs: +c[11], diff: +c[12], pts: +c[13] });
       });
     }
   } catch (e) { out.errors.push('table:' + e.message); }
