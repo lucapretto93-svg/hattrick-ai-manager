@@ -1,0 +1,16 @@
+# Rosa e statistiche cumulative (solo partite ufficiali: campionato e coppa).
+# Un elemento per giocatore. Aggiornato dalle attività dopo ogni partita/operazione.
+# - nome: "Nome Cognome"
+#   player_id: 123456789
+#   numero: 9
+#   ruolo: "Attaccante"        # Portiere | Difensore | Ala | Centrocampista | Attaccante
+#   eta: 17
+#   arrivo: "2026-12-01"
+#   provenienza: "Mercato"     # Mercato | Cagnetto Academy | Rosa iniziale
+#   presenze: 0
+#   gol: 0
+#   assist: 0
+#   mvp: 0                     # volte migliore in campo (scelta della Gazzetta)
+#   stato: "In rosa"           # In rosa | Ceduto | Svincolato | Ritirato
+#   note: ""
+[]

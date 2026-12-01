@@ -1,0 +1,33 @@
+---
+layout: default
+---
+<article class="articolo">
+  <p class="kicker">{{ page.categories | first | capitalize }}{% if page.tipo %} · {{ page.tipo | capitalize }}{% endif %}</p>
+  <h1>{{ page.title }}</h1>
+  {% if page.sommario %}<p class="sommario">{{ page.sommario }}</p>{% endif %}
+  <p class="meta">{{ page.date | date: "%d/%m/%Y" }}{% if page.autore %} · {{ page.autore }}{% endif %}</p>
+  {% if page.risultato or page.avversario %}
+  <aside class="scheda">
+    {% if page.competizione %}<p><b>Competizione</b> {{ page.competizione }}</p>{% endif %}
+    {% if page.avversario %}<p><b>Avversario</b> {{ page.avversario }}{% if page.casa_trasferta %} ({{ page.casa_trasferta }}){% endif %}</p>{% endif %}
+    {% if page.risultato %}<p class="punteggio">{{ page.risultato }}</p>{% endif %}
+    {% if page.marcatori %}<p><b>Marcatori</b> {{ page.marcatori | join: ", " }}</p>{% endif %}
+    {% if page.assist %}<p><b>Assist</b> {{ page.assist | join: ", " }}</p>{% endif %}
+    {% if page.mvp %}<p><b>Migliore in campo</b> {{ page.mvp }}</p>{% endif %}
+    {% if page.match_id %}<p><a href="https://www.hattrick.org/goto.ashx?path=/Club/Matches/Match.aspx?matchID={{ page.match_id }}">Cronaca su Hattrick</a></p>{% endif %}
+  </aside>
+  {% endif %}
+  {% if page.giocatore %}
+  <aside class="scheda">
+    <p><b>Giocatore</b> {{ page.giocatore }}{% if page.eta %}, {{ page.eta }} anni{% endif %}</p>
+    {% if page.ruolo %}<p><b>Ruolo</b> {{ page.ruolo }}</p>{% endif %}
+    {% if page.prezzo %}<p><b>Cifra</b> {{ page.prezzo }}</p>{% endif %}
+    {% if page.controparte %}<p><b>{% if page.tipo == "cessione" %}Acquirente{% else %}Provenienza{% endif %}</b> {{ page.controparte }}</p>{% endif %}
+  </aside>
+  {% endif %}
+  <div class="corpo">{{ content }}</div>
+  <nav class="precedenti">
+    {% if page.previous %}<a href="{{ page.previous.url | relative_url }}">← {{ page.previous.title }}</a>{% endif %}
+    {% if page.next %}<a href="{{ page.next.url | relative_url }}">{{ page.next.title }} →</a>{% endif %}
+  </nav>
+</article>

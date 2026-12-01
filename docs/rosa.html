@@ -1,0 +1,22 @@
+---
+layout: default
+title: "Rosa & numeri"
+permalink: /rosa/
+---
+<section class="sezione"><h1>Rosa &amp; numeri</h1>
+<p class="sommario">Presenze, gol, assist e migliori in campo nelle partite ufficiali.</p>
+{% assign attuali = site.data.rosa | where: "stato", "In rosa" %}
+{% assign ex = site.data.rosa | where_exp: "g", "g.stato != 'In rosa'" %}
+{% if attuali.size > 0 %}
+<div class="tabella"><table>
+<thead><tr><th>#</th><th>Giocatore</th><th>Ruolo</th><th>Età</th><th>Pres.</th><th>Gol</th><th>Assist</th><th>MVP</th><th>Arrivo</th></tr></thead>
+<tbody>{% assign ordinati = attuali | sort: "numero" %}{% for g in ordinati %}
+<tr><td>{{ g.numero }}</td><td><a href="https://www.hattrick.org/goto.ashx?path=/Club/Players/Player.aspx?playerId={{ g.player_id }}">{{ g.nome }}</a>{% if g.note and g.note != "" %}<small>{{ g.note }}</small>{% endif %}</td><td>{{ g.ruolo }}</td><td>{{ g.eta }}</td><td>{{ g.presenze }}</td><td>{{ g.gol }}</td><td>{{ g.assist }}</td><td>{{ g.mvp }}</td><td>{{ g.provenienza }}</td></tr>
+{% endfor %}</tbody></table></div>
+{% else %}<p class="vuoto">La rosa verrà pubblicata alla prossima uscita della Gazzetta.</p>{% endif %}
+{% if ex.size > 0 %}
+<h2>Hanno vestito la nostra maglia</h2>
+<div class="tabella"><table><thead><tr><th>Giocatore</th><th>Ruolo</th><th>Pres.</th><th>Gol</th><th>Assist</th><th>Uscita</th></tr></thead>
+<tbody>{% for g in ex %}<tr><td>{{ g.nome }}</td><td>{{ g.ruolo }}</td><td>{{ g.presenze }}</td><td>{{ g.gol }}</td><td>{{ g.assist }}</td><td>{{ g.stato }}{% if g.note and g.note != "" %} · {{ g.note }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+</section>

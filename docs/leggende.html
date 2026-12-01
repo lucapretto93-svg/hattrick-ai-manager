@@ -1,0 +1,13 @@
+---
+layout: default
+title: "Leggende del club"
+permalink: /leggende/
+---
+<section class="sezione"><h1>Leggende del club</h1>
+<p class="sommario">Chi ha fatto la storia del {{ site.data.club.nome }}. Si entra con 100 presenze ufficiali, 50 gol, 5 stagioni o un'impresa decisiva.</p>
+{% if site.data.leggende.size > 0 %}
+<div class="leggende">{% for l in site.data.leggende %}
+<div class="leggenda"><h3>{{ l.nome }}</h3><p class="meta">{{ l.anni }}</p><p>{{ l.motivo }}</p><p class="numeri">{{ l.presenze }} presenze · {{ l.gol }} gol · {{ l.assist }} assist</p></div>
+{% endfor %}</div>
+{% else %}<p class="vuoto">La storia è appena cominciata: la prima leggenda deve ancora nascere.</p>{% endif %}
+</section>

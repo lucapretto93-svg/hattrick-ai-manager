@@ -1,0 +1,28 @@
+---
+layout: default
+---
+{% assign primo = site.posts | first %}
+{% if primo %}
+<section class="apertura">
+  <p class="kicker">In prima pagina · {{ primo.categories | first | capitalize }}</p>
+  <h1><a href="{{ primo.url | relative_url }}">{{ primo.title }}</a></h1>
+  {% if primo.sommario %}<p class="sommario">{{ primo.sommario }}</p>{% endif %}
+  <p class="meta">{{ primo.date | date: "%d/%m/%Y" }}</p>
+  <div class="estratto">{{ primo.excerpt }}</div>
+  <a class="leggi" href="{{ primo.url | relative_url }}">Leggi l'articolo →</a>
+</section>
+{% endif %}
+<div class="colonne">
+  <section><h2>Ultime notizie</h2>{% assign altri = site.posts | slice: 1, 15 %}{% include elenco.html posts=altri %}</section>
+  <aside class="box">
+    <h2>Il club</h2>
+    <p><b>{{ site.data.club.nome }}</b><br>Serie {{ site.data.club.serie }} · modulo {{ site.data.club.modulo }}</p>
+    <p>Giovanili: <b>{{ site.data.club.giovanili }}</b> ({{ site.data.club.stadio_giovanili }})</p>
+    {% assign in_rosa = site.data.rosa | where: "stato", "In rosa" %}
+    {% if in_rosa.size > 0 %}
+    {% assign bomber = in_rosa | sort: "gol" | reverse | first %}
+    <p>Capocannoniere: <b>{{ bomber.nome }}</b> ({{ bomber.gol }} gol)</p>
+    {% endif %}
+    <p><a href="{{ '/rosa/' | relative_url }}">Rosa e statistiche →</a></p>
+  </aside>
+</div>

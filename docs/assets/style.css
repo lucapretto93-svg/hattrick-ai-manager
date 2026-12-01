@@ -1,0 +1,45 @@
+:root{--carta:#f6f1e7;--inchiostro:#1b1a17;--grigio:#6b665c;--rosso:#b3261e;--linea:#d8cfbd;--box:#efe7d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--carta);color:var(--inchiostro);font:18px/1.6 "Source Serif 4",Georgia,serif}
+a{color:inherit}
+.masthead{max-width:1080px;margin:0 auto;padding:18px 20px 0;text-align:center;border-bottom:4px double var(--inchiostro)}
+.topline{display:flex;justify-content:space-between;font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--grigio);border-bottom:1px solid var(--linea);padding-bottom:8px}
+.logo{display:block;font:900 clamp(34px,7vw,68px)/1.05 "Playfair Display",serif;text-decoration:none;margin:14px 0 4px}
+.motto{margin:0 0 12px;font-style:italic;color:var(--grigio)}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;border-top:1px solid var(--inchiostro);padding:10px 0;font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em}
+nav a{text-decoration:none}nav a:hover{color:var(--rosso)}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 40px}
+h1,h2,h3{font-family:"Playfair Display",serif;line-height:1.15}
+h2{border-bottom:2px solid var(--inchiostro);padding-bottom:4px;font-size:22px}
+.kicker{font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--rosso);margin:0}
+.sommario{font-size:21px;color:#3b3833;margin:.3em 0}
+.meta{font:500 13px Inter,sans-serif;color:var(--grigio)}
+.apertura{border-bottom:1px solid var(--linea);padding-bottom:22px;margin-bottom:22px}
+.apertura h1{font-size:clamp(32px,5vw,52px);margin:.2em 0}.apertura h1 a{text-decoration:none}
+.leggi{font:700 14px Inter,sans-serif;color:var(--rosso)}
+.colonne{display:grid;grid-template-columns:2fr 1fr;gap:32px}
+.box{background:var(--box);padding:4px 20px 16px;border-top:4px solid var(--rosso);align-self:start}
+.elenco{list-style:none;padding:0;margin:0}
+.elenco li{border-bottom:1px solid var(--linea)}
+.elenco a{display:grid;grid-template-columns:96px 1fr;gap:2px 14px;padding:12px 0;text-decoration:none}
+.elenco .data{font:500 13px Inter,sans-serif;color:var(--grigio);grid-row:span 3}
+.elenco .tag{font:700 11px Inter,sans-serif;text-transform:uppercase;color:var(--rosso);letter-spacing:.08em}
+.elenco b{font:700 20px "Playfair Display",serif}.elenco a:hover b{color:var(--rosso)}
+.elenco .sum{color:var(--grigio);font-size:16px}
+.vuoto{color:var(--grigio);font-style:italic}
+.articolo{max-width:720px;margin:0 auto}
+.articolo h1{font-size:clamp(30px,5vw,46px);margin:.2em 0}
+.corpo blockquote{margin:1em 0;padding:0 0 0 18px;border-left:4px solid var(--rosso);font-style:italic}
+.corpo h2,.corpo h3{border:0}
+.scheda{background:var(--box);border-left:4px solid var(--inchiostro);padding:10px 18px;margin:18px 0;font-size:16px}
+.scheda p{margin:4px 0}.punteggio{font:900 34px "Playfair Display",serif}
+.precedenti{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--linea);margin-top:30px;padding-top:12px;font:600 14px Inter,sans-serif;text-transform:none;letter-spacing:0}
+.tabella{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font:500 15px Inter,sans-serif}
+th{text-align:left;border-bottom:2px solid var(--inchiostro);padding:6px}
+td{border-bottom:1px solid var(--linea);padding:6px;vertical-align:top}
+td small{display:block;color:var(--grigio);font-size:12px}
+.leggende{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.leggenda{background:var(--box);padding:4px 18px 12px;border-top:4px solid #a07a1e}
+footer{border-top:4px double var(--inchiostro);max-width:1080px;margin:0 auto;padding:16px 20px 40px;text-align:center;font-size:15px;color:var(--grigio)}
+@media(max-width:760px){.colonne{grid-template-columns:1fr}.elenco a{grid-template-columns:1fr}.elenco .data{grid-row:auto}body{font-size:17px}}

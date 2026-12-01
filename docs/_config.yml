@@ -1,0 +1,12 @@
+title: "La Gazzetta del Cagnetto"
+description: "Il giornale ufficiale del Cagnetto United (Hattrick): partite, formazioni, mercato, interviste e la storia del club."
+lang: it
+timezone: Europe/Rome
+baseurl: "/hattrick-ai-manager"
+permalink: /:categories/:year/:month/:day/:title/
+markdown: kramdown
+exclude:
+  - GAZZETTA.md
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }

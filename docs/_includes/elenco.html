@@ -1,0 +1,10 @@
+{% assign lista = include.posts %}{% assign limite = include.limite | default: 500 %}
+{% if lista and lista.size > 0 %}
+<ul class="elenco">
+{% for p in lista limit: limite %}
+  <li><a href="{{ p.url | relative_url }}"><span class="data">{{ p.date | date: "%d/%m/%Y" }}</span><span class="tag">{{ p.categories | first }}</span><b>{{ p.title }}</b>{% if p.sommario %}<span class="sum">{{ p.sommario }}</span>{% endif %}</a></li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="vuoto">Nessun articolo ancora: il primo arriverà alla prossima uscita.</p>
+{% endif %}
