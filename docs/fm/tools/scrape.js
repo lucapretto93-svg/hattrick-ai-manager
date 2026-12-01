@@ -51,6 +51,13 @@ window.htfmScrape = async function ({ teamId = 3531682, youthTeamId = 3297359, k
           }
         };
         for (const [k, v] of Object.entries(SK)) p.skills[k] = lvl(v);
+        // valore di mercato: mediana e media dei trasferimenti simili ("Confronta trasferimenti")
+        try {
+          const c = txt(await get(`/Club/Transfers/TransferCompare.aspx?playerId=${id}`));
+          const vm = c.match(/Valore Medio .*?([\d ]+) € Mediana .*?([\d ]+) €/);
+          const head = c.split('Valore Medio')[0];
+          p.market = vm ? { mean: num(vm[1]), median: num(vm[2]), n: (head.match(/\d\d-\d\d-\d{4} [\d ]+ €/g) || []).length } : { mean: null, median: null, n: 0 };
+        } catch (e) { p.market = null; out.errors.push('market ' + id + ':' + e.message); }
         out.players.push(p);
       } catch (e) { out.errors.push('player ' + id + ':' + e.message); }
     }
@@ -84,6 +91,11 @@ window.htfmScrape = async function ({ teamId = 3531682, youthTeamId = 3297359, k
     const rows = {};
     d.querySelectorAll('table tr').forEach(tr => { const c = [...tr.children].map(x => x.textContent.trim()); if (c.length >= 2) for (let i = 0; i + 1 < c.length; i += 2) if (c[i] && /€/.test(c[i + 1])) rows[c[i]] = num(c[i + 1]); });
     out.finances.rows = rows;
+    out.finances.income = num((t.match(/Totale entrate:?\s*([\-\d\s]+) €/) || [])[1]);
+    out.finances.expenses = num((t.match(/Totale uscite:?\s*([\-\d\s]+) €/) || [])[1]);
+    out.finances.opBalance = num((t.match(/Bilancio esclusi trasferimenti:?\s*([\-\d\s]+) €/) || [])[1]);
+    const lw = t.split('Settimana scorsa')[1];
+    if (lw) out.finances.lastWeek = { income: num((lw.match(/Totale entrate:?\s*([\-\d\s]+) €/) || [])[1]), expenses: num((lw.match(/Totale uscite:?\s*([\-\d\s]+) €/) || [])[1]), opBalance: num((lw.match(/Bilancio esclusi trasferimenti:?\s*([\-\d\s]+) €/) || [])[1]) };
   } catch (e) { out.errors.push('fin:' + e.message); }
 
   // ---------- Classifica ----------
