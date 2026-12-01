@@ -5,6 +5,9 @@ Indirizzo: https://lucapretto93-svg.github.io/hattrick-ai-manager/
 
 Questa guida è per le attività programmate: segui queste regole quando aggiorni la Gazzetta.
 
+## Quando aggiornare
+REGOLA DELL'UTENTE: **ogni esecuzione di un'attività Hattrick aggiorna la Gazzetta** (gestione, caccia al mercato, singole aste). Ogni acquisto o cessione ha il suo articolo e un'intervista al DS (anche dentro lo stesso articolo). Ogni partita ufficiale ha pre partita, formazione e post partita con le parole del mister.
+
 ## Regola d'oro
 Scrivi solo fatti verificati su Hattrick (risultati, marcatori, prezzi, formazioni).
 Le interviste a mister e DS sono la voce del club: spiegano scelte reali, non inventano numeri.
@@ -17,9 +20,9 @@ Se il nome esiste già, aggiungi `-2`.
 
 | Evento | categories | tipo | Campi extra |
 |---|---|---|---|
-| Vigilia di partita | `[partita]` | `pre` | competizione, avversario, casa_trasferta, match_id |
+| Vigilia di partita (solo ufficiali) | `[partita]` | `pre` | competizione, avversario, casa_trasferta, match_id |
 | Post partita/cronaca | `[partita]` | `post` | competizione, avversario, casa_trasferta, risultato, marcatori, assist, mvp, match_id |
-| Formazione | `[formazione]` | `campionato` / `amichevole` / `coppa` | avversario, match_id |
+| Formazione (solo ufficiali) | `[formazione]` | `campionato` / `coppa` | avversario, match_id |
 | Acquisto | `[mercato]` | `acquisto` | giocatore, eta, ruolo, prezzo, controparte |
 | Cessione / svincolo | `[mercato]` | `cessione` / `svincolo` | giocatore, eta, ruolo, prezzo, controparte |
 | Intervista | `[intervista]` | `mister` / `ds` / `obiettivi` | – |
@@ -51,6 +54,12 @@ Contenuto:
 - **Formazione**: titolari per reparto, panchina, capitano, rigoristi, cambi programmati, motivazioni (forma/resistenza).
 - **Mercato**: chi è, abilità chiave, cifra, impatto su salary cap, parole del DS (perché, ruolo nel progetto).
 - **Intervista DS/mister**: almeno una a settimana su obiettivi, mercato, classifica.
+
+## Storico partite – `docs/_data/partite.yml` e `docs/_data/calendario.yml`
+REGOLA DELL'UTENTE: lo storico comprende **solo le partite ufficiali** (campionato, coppa, spareggi). **Le amichevoli non si contano**: niente voce nello storico, niente statistiche, niente articoli di partita o formazione.
+- Dopo ogni partita ufficiale aggiungi una voce in fondo a `partite.yml` (data, stagione, competizione, giornata, casa, trasferta, gol, esito V/N/P, nostri marcatori, mvp, match_id, url dell'articolo) e togli la stessa partita da `calendario.yml`.
+- Tieni in `calendario.yml` le prossime partite ufficiali (da /Club/Matches/?TeamID=3531682).
+- Se manca una partita ufficiale già giocata (controlla /Club/Matches/Archive.aspx?TeamID=3531682, filtro "Partite ufficiali"), recuperala: voce nello storico, statistiche e un post partita con la data reale.
 
 ## Statistiche – `docs/_data/rosa.yml`
 Dopo ogni partita **ufficiale** (campionato o coppa; le amichevoli non contano) aggiorna per ogni giocatore sceso in campo:
