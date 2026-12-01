@@ -265,7 +265,7 @@ P.partita = id => {
   const m = D.matches.find(x => x.id == id); if (!m) return '<p class="empty">Partita non trovata.</p>';
   const R = [['mid', 'Centrocampo'], ['rdef', 'Difesa destra'], ['cdef', 'Difesa centrale'], ['ldef', 'Difesa sinistra'], ['ratt', 'Attacco destro'], ['catt', 'Attacco centrale'], ['latt', 'Attacco sinistro']];
   const mx = Math.max(...R.flatMap(([k]) => [m.ratings.us[k] || 0, m.ratings.them[k] || 0]), 1);
-  const cmp = (a, b, lab, f = d1) => `<span class="l"><b>${f(a)}</b><span class="hbar" style="width:${a / mx * 100}%;background:${COLORS[0]}"></span></span><span class="mid">${lab}</span><span class="r"><span class="hbar" style="width:${b / mx * 100}%;background:${COLORS[1]}"></span><b>${f(b)}</b></span>`;
+  const cmp = (a, b, lab, f = d1, M = mx) => { M = Math.max(M, 1); return `<span class="l"><b>${f(a)}</b><span class="hbar" style="width:${Math.min(100, a / M * 100)}%;background:${COLORS[0]}"></span></span><span class="mid">${lab}</span><span class="r"><span class="hbar" style="width:${Math.min(100, b / M * 100)}%;background:${COLORS[1]}"></span><b>${f(b)}</b></span>`; };
   const lineup = m.players.slice().sort((a, b) => a.posId - b.posId);
   const ourGoals = m.goals.filter(g => g.ours), theirGoals = m.goals.filter(g => !g.ours);
   return `<p><a href="#/partite" style="color:var(--accent)">← Partite</a></p>
@@ -274,9 +274,9 @@ P.partita = id => {
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:13px;color:var(--text-2);margin-top:6px"><div style="text-align:right">${(m.isHome ? ourGoals : theirGoals).map(g => `${esc(g.name)} ${g.min}'`).join('<br>')}</div><div>${(m.isHome ? theirGoals : ourGoals).map(g => `${esc(g.name)} ${g.min}'`).join('<br>')}</div></div></div>
   <div class="grid g2" style="margin-top:14px">
     ${card('Valutazioni per reparto', `<div class="legend" style="margin:0 0 10px"><span><i style="background:${COLORS[0]}"></i>Cagnetto United</span><span><i style="background:${COLORS[1]}"></i>${esc(m.opponent)}</span></div><div class="cmp">${R.map(([k, l]) => cmp(m.ratings.us[k] || 0, m.ratings.them[k] || 0, l)).join('')}
-      ${cmp(m.possession[0], 100 - m.possession[0], 'Possesso 1º t.', v => v + '%')}${cmp(m.possession[1], 100 - m.possession[1], 'Possesso 2º t.', v => v + '%')}
-      ${cmp(tot(m.chances.us), tot(m.chances.them), 'Occasioni', v => v)}${cmp(totG(m.chances.us), totG(m.chances.them), 'Gol da occasione', v => v)}</div>
-      <p class="note">Valutazioni Hattrick medie della partita (1 = disastroso, 20 = divino). Barre sulla stessa scala.</p>`)}
+      </div><div class="cmp" style="margin-top:12px">${cmp(m.possession[0], 100 - m.possession[0], 'Possesso 1º t.', v => v + '%', 100)}${cmp(m.possession[1], 100 - m.possession[1], 'Possesso 2º t.', v => v + '%', 100)}
+      ${cmp(tot(m.chances.us), tot(m.chances.them), 'Occasioni', v => v, Math.max(tot(m.chances.us), tot(m.chances.them)))}${cmp(totG(m.chances.us), totG(m.chances.them), 'Gol da occasione', v => v, Math.max(tot(m.chances.us), tot(m.chances.them)))}</div>
+      <p class="note">Valutazioni Hattrick medie della partita (1 = disastroso, 20 = divino). Possesso in percentuale; occasioni e gol sulla stessa scala.</p>`)}
     ${card('Formazione e pagelle', table('lineup', [
       { h: 'Ruolo', k: 'posId', f: x => POS_IT[x.pos] || x.pos }, { h: 'Giocatore', k: 'name', f: x => `<a href="#/giocatore/${x.id}">${esc(x.name)}</a>${x.captain ? ' <span class="badge-off">C</span>' : ''}${x.kicker ? ' <span class="badge-off">CP</span>' : ''}` },
       { h: '★', k: 'stars', cls: 'num', f: x => x.stars >= 0 ? d1(x.stars) : '–' }, { h: 'Resist. fine', k: 'staminaEnd', cls: 'num', f: x => x.staminaEnd ? x.staminaEnd + '%' : '–' },
@@ -351,5 +351,6 @@ $('#fComp').addEventListener('change', e => { F.comp = e.target.value; try { loc
 $('#fSeason').addEventListener('change', e => { F.season = e.target.value; render(); });
 $('#menuBtn').addEventListener('click', () => $('#side').classList.toggle('open'));
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+globalThis.__fmRender = render;
 load().then(render).catch(e => { $('#view').innerHTML = `<p class="empty">Errore nel caricamento dei dati: ${esc(e.message)}</p>`; });
 })();
