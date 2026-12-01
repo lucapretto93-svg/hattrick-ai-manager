@@ -16,3 +16,9 @@ Il sito `docs/fm/` legge i file JSON in `docs/fm/data/`. Ogni settimana, dopo la
 
 Tutte le partite vengono salvate (ufficiali e amichevoli, campo `official`); il sito filtra.
 Gli assist arrivano solo dal contatore Hattrick "Assist per la squadra" (partite ufficiali).
+
+## Storico permanente
+- I giocatori non vengono mai cancellati: chi lascia la rosa resta con `status: "Uscito"`, i periodi in `spells` e tutto lo storico settimanale (`history.json`). Se rientra, si apre un nuovo periodo.
+- Le partite non vengono mai cancellate; ognuna porta l'allenatore in carica (`coach`).
+- `staff.json` tiene tutti gli allenatori con i periodi (`from`/`to`) e la fotografia settimanale dello staff.
+- Le rilevazioni grezze restano in `data/raw/` come archivio.

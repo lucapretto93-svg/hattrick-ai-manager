@@ -24,15 +24,16 @@ const attrCls = v => v == null ? 'a0' : v <= 3 ? 'a0' : v <= 5 ? 'a1' : v <= 7 ?
 const attr = v => `<span class="attr ${attrCls(v)}" title="${v != null ? LEVELS[v] || v : ''}">${v ?? '–'}</span>`;
 
 let D = null;
-const F = { comp: localStorage.getItem('fm.comp') || 'official', season: 'all' };
+const F = { comp: localStorage.getItem('fm.comp') || 'official', season: 'all', ex: false };
 try { $('#fComp').value = F.comp; } catch (_) { }
 
 // ---------------------------------------------------------------- dati
 async function load() {
-  const names = ['players', 'history', 'matches', 'fixtures', 'table', 'table_history', 'finances', 'youth', 'meta'];
+  const names = ['players', 'history', 'matches', 'fixtures', 'table', 'table_history', 'finances', 'youth', 'meta', 'staff'];
   const res = await Promise.all(names.map(n => fetch(`data/${n}.json?v=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null)));
   D = Object.fromEntries(names.map((n, i) => [n, res[i]]));
   D.players = D.players || []; D.matches = D.matches || []; D.history = D.history || {}; D.finances = D.finances || []; D.table_history = D.table_history || [];
+  D.staff = D.staff || { coaches: [], history: [] };
   D.byId = Object.fromEntries(D.players.map(p => [p.id, p]));
   const seasons = [...new Set(D.matches.map(m => m.season))].sort((a, b) => b - a);
   $('#fSeason').innerHTML = '<option value="all">Tutte</option>' + seasons.map(s => `<option value="${s}">${s}</option>`).join('');
@@ -150,8 +151,8 @@ P.panoramica = () => {
   const me = (D.table?.rows || []).find(r => /Cagnetto/.test(r.team));
   const next = (D.fixtures || [])[0];
   const S = pstats(ms);
-  const scorers = ps.map(p => ({ p, g: S[p.id]?.goals || 0 })).filter(x => x.g).sort((a, b) => b.g - a.g).slice(0, 5);
-  const rated = ps.map(p => ({ p, a: S[p.id]?.avg, n: S[p.id]?.apps || 0 })).filter(x => x.a != null).sort((a, b) => b.a - a.a).slice(0, 5);
+  const scorers = D.players.map(p => ({ p, g: S[p.id]?.goals || 0 })).filter(x => x.g).sort((a, b) => b.g - a.g).slice(0, 5);
+  const rated = D.players.map(p => ({ p, a: S[p.id]?.avg, n: S[p.id]?.apps || 0 })).filter(x => x.a != null).sort((a, b) => b.a - a.a).slice(0, 5);
   const rec = ms.reduce((a, m) => (a[result(m)]++, a.gf += m.gf, a.ga += m.ga, a), { V: 0, N: 0, P: 0, gf: 0, ga: 0 });
   return `<h1>Panoramica</h1><p class="sub">Partite considerate: <b>${compLabel()}</b>${F.season !== 'all' ? ', stagione ' + F.season : ''}.</p>
   <div class="grid g6">
@@ -175,7 +176,7 @@ P.panoramica = () => {
 const bestRole = p => Object.keys(ROLEW).sort((a, b) => roleScore(p, b) - roleScore(p, a))[0];
 
 P.rosa = () => {
-  const S = pstats(); const ps = D.players.filter(p => p.status === 'In rosa' || F.comp === 'all' && S[p.id]);
+  const S = pstats(); const ps = D.players.filter(p => p.status === 'In rosa' || F.ex);
   const cols = [
     { h: '#', k: 'num', cls: 'num', f: p => p.num ?? '' },
     { h: 'Giocatore', k: 'name', f: p => `<b>${esc(p.name)}</b>${p.status !== 'In rosa' ? ' <span class="badge-off">ex</span>' : ''}${p.injured ? ' <span class="badge-off" style="color:var(--bad)">inf.</span>' : ''}` },
@@ -192,8 +193,9 @@ P.rosa = () => {
     { h: '★ Media', k: 'avg', cls: 'num', v: p => S[p.id]?.avg, f: p => S[p.id]?.avg != null ? d1(S[p.id].avg) : '–' },
     { h: 'MVP', k: 'mvp', cls: 'num', v: p => S[p.id]?.mvp || 0, f: p => S[p.id]?.mvp || 0 }
   ];
+  const nEx = D.players.filter(p => p.status !== 'In rosa').length;
   return `<h1>Rosa</h1><p class="sub">Clicca su un giocatore per la scheda completa. Colonne ordinabili. Presenze, gol e voti: ${compLabel()}.</p>
-  ${card(`Prima squadra · ${ps.length}`, table('rosa', cols, ps, { sort: 'num', desc: false, click: p => '#/giocatore/' + p.id }), { flush: true })}
+  ${card(F.ex ? `Tutti i giocatori della storia · ${ps.length}` : `Prima squadra · ${ps.length}`, table('rosa', cols, ps, { sort: 'num', desc: false, click: p => '#/giocatore/' + p.id }), { flush: true, right: `<label style="font-size:12px;color:var(--text-2);display:flex;gap:6px;align-items:center"><input type="checkbox" id="exToggle" ${F.ex ? 'checked' : ''}> Mostra anche gli ex (${nEx})</label>` })}
   <p class="note">* Gli assist arrivano dal contatore di Hattrick e comprendono solo le partite ufficiali. Valori delle abilità: 1 disastroso … 8 eccellente, 9 formidabile, 10 straordinario.</p>`;
 };
 
@@ -205,7 +207,7 @@ P.giocatore = id => {
   const first = H[0];
   const skillChart = lineChart('pSk', SKILLS.map(([k, n], i) => ({ name: n, color: COLORS[i], points: H.map(h => ({ x: dateIt(h.d), y: h.sk[k] })) })), { yMin: 0, yMax: Math.max(10, ...H.flatMap(h => Object.values(h.sk))) + 1, yFmt: v => Math.round(v) });
   const tsiChart = lineChart('pTsi', [{ name: 'TSI', color: COLORS[0], points: H.map(h => ({ x: dateIt(h.d), y: h.tsi })) }]);
-  return `<div class="profile">${kit(p.num, 64, p.role === 'PO')}<div><h1>${esc(p.name)}</h1><div class="meta">${ROLE_IT[p.role] || ''} · ${p.age} anni e ${p.ageDays} giorni · ${p.spec && p.spec !== '-' ? 'Specialità ' + esc(p.spec) + ' · ' : ''}${p.status === 'In rosa' ? 'In rosa dal ' + esc(p.joined || p.firstSeen) : 'Uscito il ' + esc(p.leftOn)} · <a href="https://www.hattrick.org/goto.ashx?path=/Club/Players/Player.aspx?playerId=${p.id}" style="color:var(--accent)">Hattrick ↗</a></div></div></div>
+  return `<div class="profile">${kit(p.num, 64, p.role === 'PO')}<div><h1>${esc(p.name)}</h1><div class="meta">${ROLE_IT[p.role] || ''} · ${p.age} anni e ${p.ageDays} giorni · ${p.spec && p.spec !== '-' ? 'Specialità ' + esc(p.spec) + ' · ' : ''}${(p.spells || [{ from: p.firstSeen, to: p.leftOn }]).map(x => x.to ? `con noi dal ${dateIt(x.from)} al ${dateIt(x.to)}` : `in rosa dal ${dateIt(x.from)}`).join(' · ')}${p.status !== 'In rosa' ? ' <span class="badge-off">ex</span>' : ''} · <a href="https://www.hattrick.org/goto.ashx?path=/Club/Players/Player.aspx?playerId=${p.id}" style="color:var(--accent)">Hattrick ↗</a></div></div></div>
   <div class="grid g4" style="margin-top:14px">
     ${statBox('Presenze', S.apps || 0, `${S.starts || 0} da titolare · ${compLabel()}`)}${statBox('Gol', S.goals || 0, `assist ufficiali: ${teamAssists(p)}`)}${statBox('Media stelle', S.avg != null ? '★ ' + d1(S.avg) : '–', `migliore in campo ${S.mvp || 0} volte`)}${statBox('Valore', 'TSI ' + fmt(p.tsi), `stipendio ${eur(p.salary)}/sett.`)}
   </div>
@@ -252,7 +254,8 @@ P.partite = () => {
     { h: 'Poss.', k: 'poss', cls: 'num', v: m => (m.possession[0] + m.possession[1]) / 2, f: m => Math.round((m.possession[0] + m.possession[1]) / 2) + '%' },
     { h: 'Occasioni', k: 'ch', cls: 'num', v: m => tot(m.chances.us), f: m => `${tot(m.chances.us)}-${tot(m.chances.them)}` },
     { h: 'Centrocampo', k: 'mid', cls: 'num', v: m => m.ratings.us.mid, f: m => `${d1(m.ratings.us.mid)} <small style="color:var(--text-3)">vs ${d1(m.ratings.them.mid)}</small>` },
-    { h: 'Spettatori', k: 'crowd', cls: 'num', f: m => fmt(m.crowd) }
+    { h: 'Spettatori', k: 'crowd', cls: 'num', f: m => fmt(m.crowd) },
+    { h: 'Allenatore', k: 'coach', f: m => esc(m.coach || '') }
   ];
   return `<h1>Partite</h1><p class="sub">Filtro attivo: <b>${compLabel()}</b>. Lo storico registra tutte le partite, amichevoli comprese: cambia il filtro in alto per vederle.</p>
   ${card(`Giocate · ${ms.length}`, table('matches', cols, ms, { sort: 'date', click: m => '#/partita/' + m.id }), { flush: true })}
@@ -336,6 +339,22 @@ P.finanze = () => {
   <div style="margin-top:14px">${card('Voci della settimana (ultima rilevazione)', rows.length ? `<div class="attrs">${rows.map(([k, v]) => `<span>${esc(k)}</span><b style="font-family:var(--mono)">${eur(v)}</b>`).join('')}</div>` : '<p class="empty">Nessun dato.</p>')}</div>`;
 };
 
+P.staff = () => {
+  const st = D.staff, cur = st.current || {}, c = cur.coach || {};
+  const rows = (st.coaches || []).map(x => { const ms = MF().filter(m => m.coach === x.name); const r = ms.reduce((a, m) => (a[result(m)]++, a.gf += m.gf, a.ga += m.ga, a), { V: 0, N: 0, P: 0, gf: 0, ga: 0 }); const stars = ms.flatMap(m => (m.players || []).filter(p => p.stars >= 0 && p.posId <= 113).map(p => p.stars)); return { ...x, n: ms.length, ...r, pts: ms.length ? (r.V * 3 + r.N) / ms.length : null, avgStars: stars.length ? stars.reduce((a, b) => a + b, 0) / stars.length : null }; });
+  return `<h1>Staff</h1><p class="sub">Allenatori e staff tecnico, con lo storico completo. Il rendimento di ogni allenatore segue il filtro: ${compLabel()}.</p>
+  <div class="grid g4">${statBox('Allenatore', esc(c.name || '–'), c.style ? 'stile ' + esc(c.style) : '')}${statBox('Livello allenatore', c.level ?? '–', `carisma ${c.lead ?? '–'}`)}${statBox('Stipendio allenatore', eur(c.salary), 'a settimana')}${statBox('Costo staff totale', eur(cur.totalCost), 'a settimana')}</div>
+  <div style="margin-top:14px">${card('Allenatori nella storia del club', table('coaches', [
+    { h: 'Allenatore', k: 'name', f: x => `<b>${esc(x.name)}</b>${!x.to ? ' <span class="pill on">in carica</span>' : ''}` }, { h: 'Dal', k: 'from', f: x => dateIt(x.from) }, { h: 'Al', k: 'to', f: x => x.to ? dateIt(x.to) : '–' },
+    { h: 'Stile', k: 'style', f: x => esc(x.style || '') }, { h: 'Liv.', k: 'level', cls: 'num' }, { h: 'Partite', k: 'n', cls: 'num' },
+    { h: 'V-N-P', k: 'V', cls: 'num', f: x => `${x.V}-${x.N}-${x.P}` }, { h: 'Gol', k: 'gf', cls: 'num', f: x => `${x.gf}-${x.ga}` },
+    { h: 'Punti/gara', k: 'pts', cls: 'num', f: x => x.pts != null ? d1(x.pts) : '–' }, { h: '★ media', k: 'avgStars', cls: 'num', f: x => x.avgStars != null ? d1(x.avgStars) : '–' }
+  ], rows, { sort: 'from' }), { flush: true })}</div>
+  <div class="grid g2" style="margin-top:14px">${card('Staff attuale', (cur.members || []).length ? table('staffnow', [{ h: 'Nome', k: 'name' }, { h: 'Ruolo', k: 'role' }, { h: 'Liv.', k: 'level', cls: 'num' }, { h: 'Contratto fino al', k: 'until' }, { h: 'Stipendio', k: 'salary', cls: 'num', f: x => eur(x.salary) }], cur.members, { sort: 'role', desc: false }) : '<p class="empty">Nessun membro dello staff.</p>', { flush: true })}
+  ${card('Storico dello staff', (st.history || []).length ? (st.history || []).slice().reverse().map(h => `<div style="padding:5px 0;border-bottom:1px solid var(--line)"><b>${dateIt(h.d)}</b> · allenatore ${esc(h.coach)} (liv. ${h.coachLevel ?? '–'}) · ${(h.members || []).map(m => esc(m.role) + ' ' + esc(m.name)).join(', ') || 'nessuno staff'} · ${eur(h.cost)}/sett.</div>`).join('') : '<p class="empty">Nessuna rilevazione.</p>')}</div>
+  <p class="note">Il cambio di allenatore viene registrato alla prima rilevazione settimanale successiva: le partite giocate in quei giorni possono essere attribuite con una settimana di approssimazione.</p>`;
+};
+
 P.giovanili = () => `<h1>Cagnetto Academy</h1><p class="sub">Il vivaio del club (stadio Vivaio Arena). La giovanile non si chiude mai.</p>
   ${card(`Ragazzi · ${(D.youth || []).length}`, (D.youth || []).length ? (D.youth || []).map(y => `<div style="padding:4px 0;border-bottom:1px solid var(--line)"><a href="https://www.hattrick.org/goto.ashx?path=/Club/Players/YouthPlayer.aspx?YouthPlayerID=${y.id}" style="color:var(--text)">${esc(y.name)}</a></div>`).join('') : '<p class="empty">Nessun giocatore.</p>')}`;
 
@@ -349,6 +368,7 @@ function render() {
 }
 $('#fComp').addEventListener('change', e => { F.comp = e.target.value; try { localStorage.setItem('fm.comp', F.comp); } catch (_) { } render(); });
 $('#fSeason').addEventListener('change', e => { F.season = e.target.value; render(); });
+document.addEventListener('change', e => { if (e.target.id === 'exToggle') { F.ex = e.target.checked; render(); } });
 $('#menuBtn').addEventListener('click', () => $('#side').classList.toggle('open'));
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 globalThis.__fmRender = render;

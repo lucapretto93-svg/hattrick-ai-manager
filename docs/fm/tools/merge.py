@@ -39,6 +39,10 @@ def main(path):
         prev = players.get(pid, {})
         p['status'] = 'In rosa'
         p['firstSeen'] = prev.get('firstSeen', day)
+        spells = prev.get('spells') or [{'from': prev.get('firstSeen', day), 'to': prev.get('leftOn')}]
+        if spells[-1].get('to'):  # rientrato dopo una cessione
+            spells.append({'from': day, 'to': None})
+        p['spells'] = spells
         players[pid] = p
         snap = {'d': day, 'tsi': p['tsi'], 'sal': p['salary'], 'form': p['form'], 'sta': p['stamina'], 'exp': p['exp'],
                 'lead': p['lead'], 'loy': p['loyal'], 'sk': p['skills'], 'st': p['stats'], 'age': p['age'], 'ageDays': p['ageDays']}
@@ -47,7 +51,10 @@ def main(path):
         history[pid] = h
     for pid, p in players.items():
         if pid not in current and p.get('status') == 'In rosa':
+            # mai cancellato: resta con tutto lo storico, segnato come uscito
             p['status'] = 'Uscito'; p['leftOn'] = day
+            if p.get('spells'):
+                p['spells'][-1]['to'] = day
     save('players.json', sorted(players.values(), key=lambda p: (p.get('status') != 'In rosa', p.get('num') or 99)))
     save('history.json', history)
 
@@ -76,6 +83,34 @@ def main(path):
         fin.append({'d': day, 'cash': s['finances'].get('cash'), 'rows': s['finances'].get('rows', {}),
                     'wages': sum((p.get('salary') or 0) for p in s.get('players', []))})
     save('finances.json', sorted(fin, key=lambda x: x['d']))
+
+    # --- staff: allenatori con periodi (mai cancellati) + storico dello staff ---
+    st = load('staff.json', {'coaches': [], 'history': []})
+    if s.get('staff') and s['staff'].get('coach', {}).get('name'):
+        c = s['staff']['coach']
+        cur = next((x for x in st['coaches'] if not x.get('to')), None)
+        if cur and cur['name'] != c['name']:
+            cur['to'] = day  # cambio allenatore rilevato in questa rilevazione
+            cur = None
+        if not cur:
+            cur = {'name': c['name'], 'from': day if st['coaches'] else (s.get('firstMatchDate') or day), 'to': None}
+            st['coaches'].append(cur)
+        cur.update({k: c.get(k) for k in ('style', 'lead', 'level', 'salary')})
+        st['current'] = s['staff']
+        st['history'] = [x for x in st['history'] if x['d'] != day] + [{'d': day, 'coach': c['name'], 'coachLevel': c.get('level'),
+                          'members': s['staff'].get('members', []), 'cost': s['staff'].get('totalCost')}]
+        st['history'].sort(key=lambda x: x['d'])
+    save('staff.json', st)
+
+    # allenatore in carica per ogni partita (per periodo; le partite prima della prima rilevazione vanno al primo allenatore)
+    if st['coaches']:
+        ms = load('matches.json', [])
+        for m in ms:
+            if not m.get('coach'):
+                d = m['date'][:10]
+                c = next((x for x in st['coaches'] if x['from'] <= d and (not x.get('to') or d < x['to'])), None) or st['coaches'][0]
+                m['coach'] = c['name']
+        save('matches.json', ms)
 
     save('youth.json', s.get('youth', []))
     meta = load('meta.json', {})
