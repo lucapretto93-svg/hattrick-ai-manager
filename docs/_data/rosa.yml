@@ -28,7 +28,7 @@
   note: ""
 - nome: "Mauro Potami"
   player_id: 518408089
-  numero: 2
+  numero: 12
   ruolo: "Portiere"
   eta: 27
   arrivo: "2026-12-01"
@@ -41,7 +41,7 @@
   note: ""
 - nome: "Angelo Boscaro"
   player_id: 518408090
-  numero: 3
+  numero: 4
   ruolo: "Centrocampista"
   eta: 28
   arrivo: "2026-12-01"
@@ -54,7 +54,7 @@
   note: ""
 - nome: "Annunziato Carminati"
   player_id: 518408091
-  numero: 4
+  numero: 2
   ruolo: "Difensore"
   eta: 18
   arrivo: "2026-12-01"
@@ -80,7 +80,7 @@
   note: ""
 - nome: "Mario Manias"
   player_id: 518408093
-  numero: 6
+  numero: 21
   ruolo: "Attaccante"
   eta: 26
   arrivo: "2026-12-01"
@@ -106,7 +106,7 @@
   note: ""
 - nome: "Diego Utzeri"
   player_id: 518408095
-  numero: 8
+  numero: 13
   ruolo: "Ala"
   eta: 21
   arrivo: "2026-12-01"
@@ -119,7 +119,7 @@
   note: ""
 - nome: "Piergiorgio Bacchin"
   player_id: 518408096
-  numero: 9
+  numero: 16
   ruolo: "Centrocampista"
   eta: 19
   arrivo: "2026-12-01"
@@ -145,7 +145,7 @@
   note: ""
 - nome: "Aldo Maria Bottegal"
   player_id: 518408098
-  numero: 11
+  numero: 14
   ruolo: "Centrocampista"
   eta: 25
   arrivo: "2026-12-01"
@@ -158,7 +158,7 @@
   note: ""
 - nome: "Maurizio Beasley"
   player_id: 518408099
-  numero: 12
+  numero: 8
   ruolo: "Centrocampista"
   eta: 24
   arrivo: "2026-12-01"
@@ -171,7 +171,7 @@
   note: ""
 - nome: "Bruno Saitta"
   player_id: 518408100
-  numero: 13
+  numero: 17
   ruolo: "Ala"
   eta: 20
   arrivo: "2026-12-01"
@@ -184,7 +184,7 @@
   note: ""
 - nome: "Cătălin Bunescu"
   player_id: 518408101
-  numero: 14
+  numero: 15
   ruolo: "Ala"
   eta: 27
   arrivo: "2026-12-01"
@@ -197,7 +197,7 @@
   note: ""
 - nome: "Alessandro Anolli"
   player_id: 518408102
-  numero: 15
+  numero: 11
   ruolo: "Ala"
   eta: 22
   arrivo: "2026-12-01"
@@ -210,7 +210,7 @@
   note: ""
 - nome: "Giacomo Proia"
   player_id: 518408103
-  numero: 16
+  numero: 9
   ruolo: "Attaccante"
   eta: 18
   arrivo: "2026-12-01"
@@ -223,7 +223,7 @@
   note: ""
 - nome: "Nevio Cioccoletta"
   player_id: 518408104
-  numero: 17
+  numero: 19
   ruolo: "Attaccante"
   eta: 33
   arrivo: "2026-12-01"
@@ -236,7 +236,7 @@
   note: ""
 - nome: "Mario Borgogni"
   player_id: 518408105
-  numero: 18
+  numero: 22
   ruolo: "Attaccante"
   eta: 25
   arrivo: "2026-12-01"
@@ -249,7 +249,7 @@
   note: ""
 - nome: "Fabio Maresca"
   player_id: 518421573
-  numero: 19
+  numero: 3
   ruolo: "Difensore"
   eta: 17
   arrivo: "2026-12-01"
@@ -275,7 +275,7 @@
   note: "Acquistato il 01-12-2026 per 1.000 €"
 - nome: "Simon Zawada"
   player_id: 518353471
-  numero: 21
+  numero: 18
   ruolo: "Attaccante"
   eta: 17
   arrivo: "2026-12-01"
