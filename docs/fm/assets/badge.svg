@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200" role="img" aria-label="Stemma Cagnetto United: bulldog di peluche">
   <defs>
     <clipPath id="c"><circle cx="100" cy="100" r="78"/></clipPath>
-    <path id="arcTop" d="M 15 100 A 85 85 0 0 1 185 100"/>
+    <path id="arcTop" d="M 17 100 A 83 83 0 0 1 183 100"/>
   </defs>
   <!-- anello esterno -->
   <circle cx="100" cy="100" r="97" fill="#5a3620"/>
@@ -35,7 +35,7 @@
   <path d="M84 126 C92 132 108 132 116 126" stroke="#2b1a10" stroke-width="3" fill="none" stroke-linecap="round"/>
   <path d="M88 127 L90 121 L93 128 Z M112 127 L110 121 L107 128 Z" fill="#fff" stroke="#2b1a10" stroke-width="1.2"/>
   <!-- testo -->
-  <text font-family="Inter,Arial,sans-serif" font-weight="800" font-size="11.5" letter-spacing="4" fill="#f4ecdf">
+  <text font-family="Inter,Arial,sans-serif" font-weight="800" font-size="10.5" letter-spacing="4" fill="#f4ecdf">
     <textPath href="#arcTop" xlink:href="#arcTop" startOffset="50%" text-anchor="middle" dy="0">CAGNETTO</textPath>
   </text>
   <text x="100" y="166" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="13" letter-spacing="3" fill="#f4ecdf">UNITED</text>

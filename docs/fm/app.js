@@ -209,13 +209,12 @@ P.giocatore = id => {
   <div class="grid g4" style="margin-top:14px">
     ${statBox('Presenze', S.apps || 0, `${S.starts || 0} da titolare · ${compLabel()}`)}${statBox('Gol', S.goals || 0, `assist ufficiali: ${teamAssists(p)}`)}${statBox('Media stelle', S.avg != null ? '★ ' + d1(S.avg) : '–', `migliore in campo ${S.mvp || 0} volte`)}${statBox('Valore', 'TSI ' + fmt(p.tsi), `stipendio ${eur(p.salary)}/sett.`)}
   </div>
-  <div class="grid g3" style="margin-top:14px">
+  <div class="grid g2" style="margin-top:14px">
     ${card('Abilità', `<div class="attrs">${SKILLS.map(([k, n]) => { const dlt = first ? p.skills[k] - first.sk[k] : 0; return `<span class="lab"><span>${n}</span><span style="color:var(--text-3)">${p.skills[k] != null ? LEVELS[p.skills[k]] : ''}${dlt ? ` <b style="color:${dlt > 0 ? 'var(--good)' : 'var(--bad)'}">${dlt > 0 ? '+' : ''}${dlt}</b>` : ''}</span></span>${attr(p.skills[k])}`; }).join('')}
       <span class="lab"><span>Forma</span></span>${attr(p.form)}<span class="lab"><span>Resistenza</span></span>${attr(p.stamina)}<span class="lab"><span>Esperienza</span></span>${attr(p.exp)}<span class="lab"><span>Carisma</span></span>${attr(p.lead)}<span class="lab"><span>Fedeltà</span></span>${attr(p.loyal)}</div>`)}
     ${card('Adattabilità ai ruoli', `<div class="attrs">${roles.map(x => `<span class="lab"><span>${x.r}</span></span><span style="display:flex;align-items:center;gap:8px;width:160px"><span class="bar" style="flex:1"><i style="width:${Math.min(100, x.s / 12 * 100)}%;background:${COLORS[0]}"></i></span><b style="font-family:var(--mono);width:30px;text-align:right">${d1(x.s)}</b></span>`).join('')}</div><p class="note">Stima del Centro statistiche dalle abilità pesate per ruolo (non è un dato ufficiale Hattrick).</p>`)}
-    ${card('Andamento TSI', tsiChart)}
   </div>
-  <div style="margin-top:14px">${card('Progressione abilità', skillChart)}</div>
+  <div class="grid g2" style="margin-top:14px">${card('Progressione abilità', skillChart)}${card('Andamento TSI', tsiChart)}</div>
   <div style="margin-top:14px">${card(`Partite · ${compLabel()}`, table('plog', [
     { h: 'Data', k: 'date', f: m => dateIt(m.date) }, { h: 'Gara', k: 'typeName', f: m => esc(m.typeName) },
     { h: 'Avversario', k: 'opponent', f: m => (m.isHome ? 'vs ' : '@ ') + esc(m.opponent) }, { h: 'Ris.', k: 'gf', f: m => `<span class="res ${result(m)}">${result(m)}</span> ${m.gf}-${m.ga}` },
@@ -236,7 +235,7 @@ P.tattica = () => {
   return `<h1>Tattica · 3-4-3</h1><p class="sub">Undici ideale stimato da abilità e forma attuali (gli infortunati sono esclusi). La formazione vera la decide il mister su Hattrick.</p>
   <div class="grid g2">
     ${card('Campo', `<div class="pitch"><div class="ln" style="left:0;right:0;top:50%;border-width:2px 0 0"></div><div class="ln" style="left:30%;right:30%;bottom:0;height:16%;border-bottom:0"></div><div class="ln" style="left:30%;right:30%;top:0;height:16%;border-top:0"></div>
-      ${SL.map(([r, x, y], i) => xi[i] ? `<a class="slot" style="left:${x}%;top:${y}%" href="#/giocatore/${xi[i].id}" data-tip="<b>${esc(xi[i].name)}</b>${r} · stima ${d1(roleScore(xi[i], r))} · forma ${xi[i].form}">${kit(xi[i].num, 34, r === 'POR')}<span class="nm">${esc(xi[i].name.split(' ').slice(-1)[0])}</span><span class="sc">${r} ${d1(roleScore(xi[i], r))}</span></a>` : '').join('')}</div>`)}
+      ${SL.map(([r, x, y], i) => xi[i] ? `<a class="slot" style="left:${x}%;top:${y}%" href="#/giocatore/${xi[i].id}" data-tip="<b>${esc(xi[i].name)}</b>${r} · stima ${d1(roleScore(xi[i], r))} · forma ${xi[i].form}">${kit(xi[i].num, 34, r === 'POR')}<span class="nm">${esc(xi[i].name.split(' ').slice(1).join(' '))}</span><span class="sc">${r} ${d1(roleScore(xi[i], r))}</span></a>` : '').join('')}</div>`)}
     <div class="grid">
       ${card('Forza dei reparti (stima)', `<div class="attrs">${['POR', 'DC', 'CC', 'ALA', 'ATT'].map(r => { const v = (ratings[r] || []).reduce((a, b) => a + b, 0) / ((ratings[r] || []).length || 1); return `<span class="lab"><span>${{ POR: 'Portiere', DC: 'Difesa centrale', CC: 'Centrocampo', ALA: 'Fasce', ATT: 'Attacco' }[r]}</span></span><span style="display:flex;align-items:center;gap:8px;width:200px"><span class="bar" style="flex:1"><i style="width:${v / 12 * 100}%;background:${COLORS[0]}"></i></span><b style="font-family:var(--mono)">${d1(v)}</b></span>`; }).join('')}</div><p class="note">Il reparto con la barra più corta è quello da rinforzare sul mercato.</p>`)}
       ${card('Panchina e riserve', bench.map(p => `<div style="display:flex;justify-content:space-between;padding:3px 0" class="click" data-go="#/giocatore/${p.id}"><span>${p.num ?? ''} · ${esc(p.name)}</span><span style="color:var(--text-2)">${bestRole(p)} ${d1(roleScore(p, bestRole(p)))}</span></div>`).join(''))}
