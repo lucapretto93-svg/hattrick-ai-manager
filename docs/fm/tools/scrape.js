@@ -56,6 +56,26 @@ window.htfmScrape = async function ({ teamId = 3531682, youthTeamId = 3297359, k
     }
   } catch (e) { out.errors.push('players:' + e.message); }
 
+  // ---------- Staff e allenatore ----------
+  try {
+    const d = await get(`/Club/Specialists/?teamId=${teamId}`);
+    const t = txt(d);
+    const ROLES = ['Assistente allenatore', 'Medico', 'Portavoce', 'Psicologo', 'Consulente finanziario', 'Preparatore atletico', 'Allenatore dei portieri', 'Osservatore'];
+    const lvl = role => { const i = t.indexOf('Sommario'); if (i < 0) return null; const seg = t.slice(i).split(new RegExp('(?=' + ['Allenatore', ...ROLES].join('|') + '|Totale)')).find(x => x.startsWith(role + ' ') && !x.startsWith(role + ' dei')); const m = seg && seg.match(/(\d+) (\d+) (\d{1,3}(?: \d{3})+|\d{1,3}) €/); return m ? { employees: +m[1], level: +m[2], cost: num(m[3]) } : null; };
+    out.staff = {
+      coach: {
+        name: (t.match(/Cambia allenatore (.+?) Stile di gioco/) || t.match(/Allenatore (.+?) Stile di gioco/) || [])[1] || null,
+        style: (t.match(/Stile di gioco preferito (\S+)/) || [])[1] || null,
+        lead: +((t.match(/Carisma \S+?\((\d+)\)/) || [])[1] || 0),
+        salary: num((t.match(/Stile di gioco preferito.*?Stipendio ([\d\s]+) €/) || [])[1]),
+        level: (lvl('Allenatore') || {}).level ?? null
+      },
+      members: [...t.matchAll(new RegExp(`([A-ZÀ-ÖØ-Þ][^\\d€]{2,60}?) (${ROLES.join('|')}) (\\d\\d-\\d\\d-\\d{4}) \\d\\d:\\d\\d ([\\d\\s]+?) €`, 'g'))]
+        .map(m => ({ name: m[1].replace(/^.*Livello abilità Staff /, '').trim(), role: m[2], until: m[3], salary: num(m[4]), level: (lvl(m[2]) || {}).level ?? null })),
+      totalCost: num((t.match(/Totale ([\d\s]+) €/) || [])[1])
+    };
+  } catch (e) { out.errors.push('staff:' + e.message); }
+
   // ---------- Finanze ----------
   try {
     const d = await get(`/Club/Finances/?teamId=${teamId}`);
