@@ -286,3 +286,16 @@
   mvp: 0
   stato: "In rosa"
   note: "Acquistato il 01-12-2026 per 11.000 €"
+- nome: "Vincent Ratsimialona"
+  player_id: 518339213
+  numero: 4
+  ruolo: "Difensore"
+  eta: 28
+  arrivo: "2026-12-01"
+  provenienza: "Mercato"
+  presenze: 0
+  gol: 0
+  assist: 0
+  mvp: 0
+  stato: "In rosa"
+  note: "Acquistato il 01-12-2026 per 3.000 €"
