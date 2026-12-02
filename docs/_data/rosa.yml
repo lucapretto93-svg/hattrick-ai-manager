@@ -15,7 +15,7 @@
 #   note: ""
 - nome: "Quasimodo Bodega"
   player_id: 518408088
-  numero: 1
+  numero: 12
   ruolo: "Portiere"
   eta: 21
   arrivo: "2026-12-01"
@@ -28,7 +28,7 @@
   note: ""
 - nome: "Mauro Potami"
   player_id: 518408089
-  numero: 12
+  numero: 1
   ruolo: "Portiere"
   eta: 27
   arrivo: "2026-12-01"
@@ -41,7 +41,7 @@
   note: ""
 - nome: "Angelo Boscaro"
   player_id: 518408090
-  numero: 4
+  numero: 24
   ruolo: "Centrocampista"
   eta: 28
   arrivo: "2026-12-01"
@@ -93,8 +93,8 @@
   note: ""
 - nome: "Stefano Vallieri"
   player_id: 518408094
-  numero: 7
-  ruolo: "Ala"
+  numero: 6
+  ruolo: "Difensore"
   eta: 31
   arrivo: "2026-12-01"
   provenienza: "Rosa iniziale"
@@ -106,7 +106,7 @@
   note: ""
 - nome: "Diego Utzeri"
   player_id: 518408095
-  numero: 13
+  numero: 17
   ruolo: "Ala"
   eta: 21
   arrivo: "2026-12-01"
@@ -171,7 +171,7 @@
   note: ""
 - nome: "Bruno Saitta"
   player_id: 518408100
-  numero: 17
+  numero: 7
   ruolo: "Ala"
   eta: 20
   arrivo: "2026-12-01"
@@ -223,7 +223,7 @@
   note: ""
 - nome: "Nevio Cioccoletta"
   player_id: 518408104
-  numero: 19
+  numero: 33
   ruolo: "Attaccante"
   eta: 33
   arrivo: "2026-12-01"
@@ -233,7 +233,7 @@
   assist: 0
   mvp: 0
   stato: "In rosa"
-  note: ""
+  note: "In vendita dal 02-12-2026, prezzo base 1.000 € (scadenza 05-12-2026)"
 - nome: "Mario Borgogni"
   player_id: 518408105
   numero: 22
@@ -262,7 +262,7 @@
   note: ""
 - nome: "Reginald Störtebecker"
   player_id: 518352103
-  numero: 20
+  numero: 19
   ruolo: "Attaccante"
   eta: 17
   arrivo: "2026-12-01"
@@ -275,7 +275,7 @@
   note: "Acquistato il 01-12-2026 per 1.000 €"
 - nome: "Simon Zawada"
   player_id: 518353471
-  numero: 18
+  numero: 99
   ruolo: "Attaccante"
   eta: 17
   arrivo: "2026-12-01"
